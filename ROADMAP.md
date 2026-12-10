@@ -45,15 +45,15 @@ rather than restating it — read both together.
 
 - **Standing item: recheck the vue-tsc / TypeScript 7 gate on every sweep.**
   This repo is deliberately held on TypeScript 6.x. Latest stable `vue` is
-  `3.5.46` (already the pin here) and peers `typescript: *`. `vue@3.6` is
-  still pre-release (`3.6.0-rc.17`) and stays
+  `3.5.47` (already the pin here) and peers `typescript: *`. `vue@3.6` is
+  still pre-release (`3.6.0-rc.18`) and stays
   out under the no-pre-release rule. The hold is `vue-tsc`: its installed
   major resolves `typescript/lib/tsc`, which TypeScript 7's `exports` map
   does not publish (`ERR_PACKAGE_PATH_NOT_EXPORTED`), and `vue-tsc` is
   non-negotiable since it is the only stable checker that understands `.vue`
   SFC `<template>` blocks. The upstream replacement, Vue Language Tools v4
-  (`@vue/content-mapper`), is still alpha and requires TypeScript 7.1, which
-  is still beta (`7.1.0-beta`).
+  (`@vue/content-mapper`), is still alpha (`4.0.0-alpha.5`) and requires
+  TypeScript 7.1, which is still pre-release (`7.1.1-rc`).
   _Steps (repeat each sweep):_ `npm install typescript@latest --save-dev`
   (or bump the pin), run `npm run typecheck`; if it fails with
   `ERR_PACKAGE_PATH_NOT_EXPORTED`, revert. If it passes, this repo can join
@@ -61,8 +61,8 @@ rather than restating it — read both together.
   _Done when:_ stable `vue-tsc` (or a stable v4 replacement) supports the
   TypeScript release npm calls `latest`, and this repo's `typescript` pin
   moves to `^7`.
-  _Rechecked 2026-11-30:_ `typescript@7.0.2` still does not export
-  `./lib/tsc` (`ERR_PACKAGE_PATH_NOT_EXPORTED`). `vue-tsc@3.3.14` still
+  _Rechecked 2026-12-10:_ `typescript@7.0.2` still does not export
+  `./lib/tsc` (`ERR_PACKAGE_PATH_NOT_EXPORTED`). `vue-tsc@3.4.1` still
   resolves that path. Staying on `typescript@^6.0.3`. Latest 6.x is `6.0.3`,
   so the pin is current.
 
