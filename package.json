@@ -33,32 +33,32 @@
     "prepare": "lefthook install"
   },
   "dependencies": {
-    "pinia": "^4.1.0",
-    "vue": "^3.5.47",
-    "vue-router": "^5.6.1",
+    "pinia": "^4.1.1",
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.10",
+    "@biomejs/biome": "^2.6.11",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
-    "@vitejs/plugin-vue": "^6.1.1",
+    "@vitejs/plugin-vue": "^6.1.2",
     "@vue/test-utils": "^2.6.0",
-    "jsdom": "^31.1.0",
-    "lefthook": "^2.3.2",
-    "msw": "^3.0.10",
+    "jsdom": "^31.3.0",
+    "lefthook": "^2.3.3",
+    "msw": "^3.0.12",
     "sharp": "^0.35.6",
     "svgo": "^4.1.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
-    "vite": "^8.4.2",
+    "vite": "^8.4.4",
     "vite-plugin-image-optimizer": "^2.0.3",
     "vitest": "^5.1.2",
-    "vue-tsc": "^3.4.1"
+    "vue-tsc": "^3.4.3"
   },
   "allowScripts": {
     "fsevents@2.3.3": true,
-    "lefthook@2.3.2": true
+    "lefthook@2.3.3": true
   },
   "msw": {
     "workerDirectory": [
