@@ -52,7 +52,7 @@ rather than restating it — read both together.
   does not publish (`ERR_PACKAGE_PATH_NOT_EXPORTED`), and `vue-tsc` is
   non-negotiable since it is the only stable checker that understands `.vue`
   SFC `<template>` blocks. The upstream replacement, Vue Language Tools v4
-  (`@vue/content-mapper`), is still alpha (`4.0.0-alpha.14`) and requires
+  (`@vue/content-mapper`), is still alpha (`4.0.0-alpha.18`) and requires
   TypeScript 7.1, which is now stable (`7.1.2`).
   _Steps (repeat each sweep):_ `npm install typescript@latest --save-dev`
   (or bump the pin), run `npm run typecheck`; if it fails with
@@ -61,8 +61,8 @@ rather than restating it — read both together.
   _Done when:_ stable `vue-tsc` (or a stable v4 replacement) supports the
   TypeScript release npm calls `latest`, and this repo's `typescript` pin
   moves to `^7`.
-  _Rechecked 2026-12-19:_ `typescript@7.1.2` still does not export
-  `./lib/tsc` (`ERR_PACKAGE_PATH_NOT_EXPORTED`). `vue-tsc@3.4.3` still
+  _Rechecked 2026-12-25:_ `typescript@7.1.2` still does not export
+  `./lib/tsc` (`ERR_PACKAGE_PATH_NOT_EXPORTED`). `vue-tsc@3.4.4` still
   resolves that path. Staying on `typescript@^6.0.3`. Latest 6.x is `6.0.3`,
   so the pin is current.
 
