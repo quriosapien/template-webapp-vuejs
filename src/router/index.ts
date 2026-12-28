@@ -41,8 +41,13 @@ export function createAppRouter(history: RouterHistory = createWebHistory()): Ro
 
     // Lazy session bootstrap: first guarded navigation after a reload tries
     // to restore the session from the persisted refresh token.
-    if (auth.status === 'idle') {
+    if (auth.status === 'idle' || auth.status === 'unreachable') {
       await auth.bootstrap();
+    }
+
+    // Not a sign-out: app.vue offers a retry in place of the page.
+    if (auth.status === 'unreachable') {
+      return true;
     }
 
     if (!auth.isAuthenticated) {

@@ -101,14 +101,16 @@ public/       # served verbatim (robots.txt, mockServiceWorker.js) — not proce
 3. **401 → refresh → retry** — on a 401, the client single-flights a call to `/api/auth/refresh`
    (concurrent 401s share one in-flight refresh instead of racing), stores the rotated token
    pair, and retries the original request exactly once.
-4. **Refresh failure → logout** — if the refresh call itself fails (expired/invalid refresh
+4. **Refresh refused → logout** — if the server refuses the refresh (expired/invalid refresh
    token), tokens are cleared, the client's `onSessionExpired` callback signs the store out, and
    the caller receives an `HttpError`. The router watches the store and leaves a protected route
-   for `/login`.
+   for `/login`. A temporary failure (no connection, a 5xx or a 429) only fails that request: the
+   session is kept and the next request tries again.
 5. **Lazy session bootstrap** — the router's `beforeEach` guard only calls `authStore.bootstrap()`
-   the first time a `meta.requiresAuth` route is visited while `status === 'idle'`. Bootstrap calls
-   `authApi.me()`, which rides on the same 401→refresh→retry mechanism to silently restore a
-   session from the persisted refresh token after a page reload.
+   when a `meta.requiresAuth` route is visited while `status` is `idle` or `unreachable`. Bootstrap
+   calls `authApi.me()`, which rides on the same 401→refresh→retry mechanism to silently restore a
+   session from the persisted refresh token after a page reload. If the server can't be reached,
+   the tokens are kept, the status becomes `unreachable`, and `app.vue` shows a Retry button.
 6. **Logout** — clears both tokens and local auth state, best-effort notifying the server.
 
 **Production note:** the refresh token is persisted to `localStorage` here so the template works
