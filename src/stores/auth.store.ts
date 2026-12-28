@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import { authApi } from '@/api/auth.api';
-import { HttpError } from '@/api/http.client';
+import { HttpError, onSessionExpired } from '@/api/http.client';
 import type { User } from '@/types/auth.types';
 import { tokenStorage } from '@/utils/token-storage.util';
 
@@ -61,6 +61,11 @@ export const useAuthStore = defineStore('auth', () => {
       status.value = 'unauthenticated';
     }
   }
+
+  onSessionExpired(() => {
+    user.value = null;
+    status.value = 'unauthenticated';
+  });
 
   return { user, status, error, isAuthenticated, login, logout, bootstrap };
 });

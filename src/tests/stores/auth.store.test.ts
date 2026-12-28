@@ -1,5 +1,6 @@
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { httpRequest } from '@/api/http.client';
 import { DEMO_PASSWORD, DEMO_USER, makeFakeJwt } from '@/mocks/handlers';
 import { useAuthStore } from '@/stores/auth.store';
 import { tokenStorage } from '@/utils/token-storage.util';
@@ -40,6 +41,17 @@ describe('useAuthStore', () => {
     expect(auth.status).toBe('unauthenticated');
     expect(auth.user).toBeNull();
     expect(tokenStorage.getRefreshToken()).toBeNull();
+  });
+
+  it('signs the user out when a request finds the session expired', async () => {
+    const auth = useAuthStore();
+    await auth.login(DEMO_USER.email, DEMO_PASSWORD);
+    tokenStorage.setTokens(makeFakeJwt(DEMO_USER.id, -60), makeFakeJwt(DEMO_USER.id, -60));
+
+    await expect(httpRequest('/auth/me')).rejects.toThrow('HTTP 401');
+
+    expect(auth.status).toBe('unauthenticated');
+    expect(auth.user).toBeNull();
   });
 
   it('bootstrap restores the session from a stored refresh token', async () => {

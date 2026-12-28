@@ -102,7 +102,9 @@ public/       # served verbatim (robots.txt, mockServiceWorker.js) — not proce
    (concurrent 401s share one in-flight refresh instead of racing), stores the rotated token
    pair, and retries the original request exactly once.
 4. **Refresh failure → logout** — if the refresh call itself fails (expired/invalid refresh
-   token), tokens are cleared and the caller receives an `HttpError`.
+   token), tokens are cleared, the client's `onSessionExpired` callback signs the store out, and
+   the caller receives an `HttpError`. The router watches the store and leaves a protected route
+   for `/login`.
 5. **Lazy session bootstrap** — the router's `beforeEach` guard only calls `authStore.bootstrap()`
    the first time a `meta.requiresAuth` route is visited while `status === 'idle'`. Bootstrap calls
    `authApi.me()`, which rides on the same 401→refresh→retry mechanism to silently restore a

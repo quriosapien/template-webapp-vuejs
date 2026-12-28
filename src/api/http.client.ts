@@ -19,6 +19,14 @@ export type RequestOptions = Omit<RequestInit, 'body'> & {
   skipAuth?: boolean;
 };
 
+// The auth store registers here; importing it would be circular, since it imports this client.
+let notifySessionExpired: () => void = () => {};
+
+/** Set the callback for a refused token refresh, i.e. the session is over. */
+export function onSessionExpired(callback: () => void): void {
+  notifySessionExpired = callback;
+}
+
 // Single-flight: concurrent 401s share one refresh request instead of racing.
 let refreshPromise: Promise<boolean> | null = null;
 
@@ -71,6 +79,7 @@ export async function httpRequest<T>(path: string, options: RequestOptions = {})
 
     if (!refreshed) {
       tokenStorage.clear();
+      notifySessionExpired();
       throw new HttpError(401, { message: 'Session expired' });
     }
     response = await execute();

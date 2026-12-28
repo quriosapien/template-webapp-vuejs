@@ -1,3 +1,4 @@
+import { watch } from 'vue';
 import { createRouter, createWebHistory, type Router, type RouterHistory } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.store';
 
@@ -31,12 +32,13 @@ export function createAppRouter(history: RouterHistory = createWebHistory()): Ro
     ],
   });
 
+  const auth = useAuthStore();
+
   router.beforeEach(async (to) => {
     if (!to.meta.requiresAuth) {
       return true;
     }
 
-    const auth = useAuthStore();
     // Lazy session bootstrap: first guarded navigation after a reload tries
     // to restore the session from the persisted refresh token.
     if (auth.status === 'idle') {
@@ -48,6 +50,17 @@ export function createAppRouter(history: RouterHistory = createWebHistory()): Ro
     }
     return true;
   });
+
+  // Guards only run on navigation, so leave a protected route when its session ends.
+  watch(
+    () => auth.status,
+    (status) => {
+      const { meta, fullPath } = router.currentRoute.value;
+      if (status === 'unauthenticated' && meta.requiresAuth) {
+        router.replace({ name: 'login', query: { redirect: fullPath } });
+      }
+    },
+  );
 
   return router;
 }
