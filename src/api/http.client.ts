@@ -13,15 +13,33 @@ export class HttpError extends Error {
   }
 }
 
+/** True when an error says nothing about the session: no connection, a 5xx or a 429. */
+export function isTemporaryFailure(error: unknown): boolean {
+  return !(error instanceof HttpError) || error.status >= 500 || error.status === 429;
+}
+
+async function toHttpError(response: Response): Promise<HttpError> {
+  return new HttpError(response.status, await response.json().catch(() => null));
+}
+
 export type RequestOptions = Omit<RequestInit, 'body'> & {
   body?: unknown;
   /** Skip the Authorization header AND the 401→refresh→retry flow (login, refresh). */
   skipAuth?: boolean;
 };
 
+// The auth store registers here; importing it would be circular, since it imports this client.
+let notifySessionExpired: () => void = () => {};
+
+/** Set the callback for a refused token refresh, i.e. the session is over. */
+export function onSessionExpired(callback: () => void): void {
+  notifySessionExpired = callback;
+}
+
 // Single-flight: concurrent 401s share one refresh request instead of racing.
 let refreshPromise: Promise<boolean> | null = null;
 
+/** Resolves to false when the session is over; throws when the server could not answer. */
 async function refreshTokens(): Promise<boolean> {
   const refreshToken = tokenStorage.getRefreshToken();
   if (!refreshToken || isTokenExpired(refreshToken)) {
@@ -34,6 +52,10 @@ async function refreshTokens(): Promise<boolean> {
     body: JSON.stringify({ refreshToken }),
   });
   if (!response.ok) {
+    const error = await toHttpError(response);
+    if (isTemporaryFailure(error)) {
+      throw error;
+    }
     return false;
   }
 
@@ -71,14 +93,14 @@ export async function httpRequest<T>(path: string, options: RequestOptions = {})
 
     if (!refreshed) {
       tokenStorage.clear();
+      notifySessionExpired();
       throw new HttpError(401, { message: 'Session expired' });
     }
     response = await execute();
   }
 
   if (!response.ok) {
-    const errorBody = await response.json().catch(() => null);
-    throw new HttpError(response.status, errorBody);
+    throw await toHttpError(response);
   }
 
   if (response.status === 204) {
