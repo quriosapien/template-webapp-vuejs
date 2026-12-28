@@ -1,11 +1,11 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import { authApi } from '@/api/auth.api';
-import { HttpError, onSessionExpired } from '@/api/http.client';
+import { HttpError, isTemporaryFailure, onSessionExpired } from '@/api/http.client';
 import type { User } from '@/types/auth.types';
 import { tokenStorage } from '@/utils/token-storage.util';
 
-type AuthStatus = 'idle' | 'loading' | 'authenticated' | 'unauthenticated';
+type AuthStatus = 'idle' | 'loading' | 'authenticated' | 'unauthenticated' | 'unreachable';
 
 export const useAuthStore = defineStore('auth', () => {
   const user = ref<User | null>(null);
@@ -55,9 +55,14 @@ export const useAuthStore = defineStore('auth', () => {
       // me() 401s on the stale access token; the HTTP client refreshes and retries.
       user.value = await authApi.me();
       status.value = 'authenticated';
-    } catch {
-      tokenStorage.clear();
+    } catch (caught) {
       user.value = null;
+      if (isTemporaryFailure(caught)) {
+        // Keep the tokens: the session may still be valid once the server answers.
+        status.value = 'unreachable';
+        return;
+      }
+      tokenStorage.clear();
       status.value = 'unauthenticated';
     }
   }
